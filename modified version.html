@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Type Racer Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px #00ff88;
+        }
+
+        .menu {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 255, 136, 0.2);
+        }
+
+        .menu h2 {
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .level-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .level-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .game-container {
+            display: none;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-box label {
+            display: block;
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .stat-box span {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        .race-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .track-lane {
+            margin: 20px 0;
+            position: relative;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .car {
+            position: absolute;
+            font-size: 2.5em;
+            transition: left 0.3s ease;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .finish-line {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: repeating-linear-gradient(
+                0deg,
+                #fff,
+                #fff 10px,
+                #000 10px,
+                #000 20px
+            );
+        }
+
+        .text-display {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            line-height: 1.8;
+            font-family: 'Courier New', monospace;
+            min-height: 100px;
+        }
+
+        .correct { 
+            color: #00ff88; 
+        }
+
+        .incorrect { 
+            color: #ff4757; 
+            background: rgba(255, 71, 87, 0.2);
+        }
+
+        .current { 
+            border-bottom: 2px solid #00ff88;
+        }
+
+        input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.2em;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .countdown {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 10em;
+            font-weight: bold;
+            text-shadow: 0 0 50px #00ff88;
+            z-index: 1000;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 600px;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.5);
+        }
+
+        .modal-content h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .modal-stats {
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+
+        .modal-stats p {
+            margin: 10px 0;
+        }
+
+        .play-again-btn {
+            background: #00ff88;
+            color: #000;
+            margin-top: 20px;
+        }
+
+        .play-again-btn:hover {
+            background: #00dd77;
+            transform: translateY(-3px);
+        }
+
+        .leaderboard {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .leaderboard h3 {
+            margin-bottom: 10px;
+            color: #00ff88;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            border-left: 3px solid #00ff88;
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .text-display { font-size: 1em; }
+            .countdown { font-size: 6em; }
+        }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+
+    <div class="container">
+        <h1>⚡ TYPE RACER PRO ⚡</h1>
+
+        <div class="menu" id="menu">
+            <h2>Select Difficulty</h2>
+            <div class="level-buttons">
+                <button class="level-btn" onclick="startGame('easy')">🟢 Easy</button>
+                <button class="level-btn" onclick="startGame('medium')">🟡 Medium</button>
+                <button class="level-btn" onclick="startGame('hard')">🔴 Hard</button>
+            </div>
+
+            <div class="leaderboard" id="leaderboard"></div>
+        </div>
+
+        <div class="game-container" id="gameContainer">
+            <div class="stats">
+                <div class="stat-box">
+                    <label>WPM</label>
+                    <span id="wpm">0</span>
+                </div>
+                <div class="stat-box">
+                    <label>Accuracy</label>
+                    <span id="accuracy">100%</span>
+                </div>
+                <div class="stat-box">
+                    <label>Time</label>
+                    <span id="time">0s</span>
+                </div>
+            </div>
+
+            <div class="race-track">
+                <div class="track-lane">
+                    <div class="car" id="playerCar">🏎️</div>
+                    <div class="finish-line"></div>
+                </div>
+                <div class="track-lane">
+                    <div class="car" id="cpuCar">🚗</div>
+                    <div class="finish-line"></div>
+                </div>
+            </div>
+
+            <div class="text-display" id="textDisplay"></div>
+
+            <div class="input-area">
+                <input type="text" id="textInput" placeholder="Start typing when the race begins..." disabled autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2 id="resultTitle"></h2>
+            <div class="modal-stats">
+                <p>⚡ WPM: <strong id="finalWpm"></strong></p>
+                <p>🎯 Accuracy: <strong id="finalAccuracy"></strong></p>
+                <p>⏱️ Time: <strong id="finalTime"></strong></p>
+            </div>
+            <button class="play-again-btn" onclick="returnToMenu()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const codeTexts = {
+            easy: [
+                "function hello() { return 'Hello World'; }",
+                "const sum = (a, b) => a + b;",
+                "let count = 0; count++;",
+                "if (true) { console.log('yes'); }",
+                "const name = 'Alice'; console.log(name);",
+                "for (let i = 0; i < 5; i++) { console.log(i); }"
+            ],
+            medium: [
+                "const fibonacci = (n) => n <= 1 ? n : fibonacci(n - 1) + fibonacci(n - 2);",
+                "class Car { constructor(name) { this.name = name; } drive() { return 'Vroom!'; } }",
+                "const users = data.filter(u => u.age > 18).map(u => u.name);",
+                "async function fetchData() { const res = await fetch(url); return res.json(); }",
+                "const arr = [1, 2, 3, 4, 5]; const doubled = arr.map(x => x * 2).filter(x => x > 5);"
+            ],
+            hard: [
+                "const quickSort = arr => arr.length <= 1 ? arr : [...quickSort(arr.slice(1).filter(x => x < arr[0])), arr[0], ...quickSort(arr.slice(1).filter(x => x >= arr[0]))];",
+                "function* generator() { let i = 0; while (true) { yield i++; } } const gen = generator();",
+                "const memoize = fn => { const cache = {}; return (...args) => { const key = JSON.stringify(args); return cache[key] || (cache[key] = fn(...args)); }; };",
+                "Promise.all([fetch(url1), fetch(url2)]).then(([r1, r2]) => Promise.all([r1.json(), r2.json()])).then(([d1, d2]) => console.log(d1, d2));"
+            ]
+        };
+
+        let currentLevel = '';
+        let currentText = '';
+        let currentIndex = 0;
+        let totalErrors = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let gameActive = false;
+        let cpuSpeed = 1;
+        let soundEnabled = true;
+
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            switch(type) {
+                case 'correct':
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    break;
+                case 'error':
+                    oscillator.frequency.value = 200;
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    oscillator.type = 'sawtooth';
+                    break;
+                case 'win':
+                    oscillator.frequency.value = 1000;
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    break;
+            }
+            
+            oscillator.start();
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.querySelector('.sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function loadLeaderboard() {
+            const leaderboardDiv = document.getElementById('leaderboard');
+            const allScores = [];
+            
+            ['easy', 'medium', 'hard'].forEach(level => {
+                const scores = JSON.parse(localStorage.getItem(`leaderboard_${level}`) || '[]');
+                scores.forEach(score => {
+                    score.level = level;
+                    allScores.push(score);
+                });
+            });
+            
+            allScores.sort((a, b) => b.wpm - a.wpm);
+            const top10 = allScores.slice(0, 10);
+            
+            let html = '<h3>🏆 Global Leaderboard</h3>';
+            top10.forEach((score, index) => {
+                const medal = index < 3 ? ['🥇', '🥈', '🥉'][index] : `${index + 1}.`;
+                html += `
+                    <div class="leaderboard-entry">
+                        <span>${medal} ${score.level.toUpperCase()}</span>
+                        <span>${score.wpm} WPM (${score.accuracy}%)</span>
+                    </div>
+                `;
+            });
+            
+            leaderboardDiv.innerHTML = html;
+        }
+
+        function saveToLeaderboard(level, wpm, accuracy, time) {
+            const scores = JSON.parse(localStorage.getItem(`leaderboard_${level}`) || '[]');
+            scores.push({
+                wpm: wpm,
+                accuracy: accuracy,
+                time: time,
+                date: new Date().toISOString()
+            });
+            scores.sort((a, b) => b.wpm - a.wpm);
+            const top10 = scores.slice(0, 10);
+            localStorage.setItem(`leaderboard_${level}`, JSON.stringify(top10));
+        }
+
+        function startGame(level) {
+            currentLevel = level;
+            resetGame();
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            generateText();
+            showCountdown();
+        }
+
+        function resetGame() {
+            currentIndex = 0;
+            totalErrors = 0;
+            gameActive = false;
+            clearInterval(timerInterval);
+            document.getElementById('textInput').value = '';
+            document.getElementById('textInput').disabled = true;
+            document.getElementById('wpm').textContent = '0';
+            document.getElementById('accuracy').textContent = '100%';
+            document.getElementById('time').textContent = '0s';
+            document.getElementById('playerCar').style.left = '0';
+            document.getElementById('cpuCar').style.left = '0';
+        }
+
+        function generateText() {
+            const texts = codeTexts[currentLevel];
+            currentText = texts[Math.floor(Math.random() * texts.length)];
+            displayText();
+        }
+
+        function displayText() {
+            const textDisplay = document.getElementById('textDisplay');
+            textDisplay.innerHTML = '';
+            for (let i = 0; i < currentText.length; i++) {
+                const span = document.createElement('span');
+                span.textContent = currentText[i];
+                if (i < currentIndex) {
+                    span.classList.add('correct');
+                } else if (i === currentIndex) {
+                    span.classList.add('current');
+                }
+                textDisplay.appendChild(span);
+            }
+        }
+
+        function showCountdown() {
+            let count = 3;
+            const countdownDiv = document.createElement('div');
+            countdownDiv.className = 'countdown';
+            document.body.appendChild(countdownDiv);
+            countdownDiv.textContent = count;
+            
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count === 0) {
+                    clearInterval(countdownInterval);
+                    document.body.removeChild(countdownDiv);
+                    startTyping();
+                } else {
+                    countdownDiv.textContent = count;
+                }
+            }, 1000);
+        }
+
+        function startTyping() {
+            gameActive = true;
+            startTime = Date.now();
+            document.getElementById('textInput').disabled = false;
+            document.getElementById('textInput').focus();
+            timerInterval = setInterval(updateTimer, 100);
+            
+            cpuSpeed = currentLevel === 'easy' ? 0.7 : currentLevel === 'medium' ? 1.2 : 1.8;
+            moveCpuCar();
+        }
+
+        function moveCpuCar() {
+            const cpuCar = document.getElementById('cpuCar');
+            const totalLength = currentText.length;
+            
+            const interval = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                const elapsed = (Date.now() - startTime) / 1000;
+                const progress = Math.min(elapsed * cpuSpeed / (totalLength / 5), 1);
+                cpuCar.style.left = `${progress * 90}%`;
+                
+                if (progress >= 1) {
+                    clearInterval(interval);
+                    endGame(false);
+                }
+            }, 100);
+        }
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('time').textContent = `${elapsed}s`;
+            updateStats();
+        }
+
+        function updateStats() {
+            const elapsedMinutes = (Date.now() - startTime) / 60000;
+            const charsTyped = currentIndex;
+            const wpm = Math.round((charsTyped / 5) / elapsedMinutes) || 0;
+            const accuracy = Math.max(0, Math.round(((charsTyped - totalErrors) / charsTyped) * 100)) || 100;
+            
+            document.getElementById('wpm').textContent = wpm;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+        }
+
+        document.getElementById('textInput').addEventListener('input', handleInput);
+
+        function handleInput(event) {
+            if (!gameActive) return;
+            
+            const input = event.target.value;
+            const expectedChar = currentText[currentIndex];
+            
+            if (input[input.length - 1] === expectedChar) {
+                playSound('correct');
+                currentIndex++;
+            } else {
+                playSound('error');
+                totalErrors++;
+            }
+            
+            displayText();
+            event.target.value = '';
+            
+            const progress = currentIndex / currentText.length;
+            document.getElementById('playerCar').style.left = `${progress * 90}%`;
+            
+            updateStats();
+            
+            if (currentIndex >= currentText.length) {
+                endGame(true);
+            }
+        }
+
+        function endGame(playerWon) {
+            gameActive = false;
+            clearInterval(timerInterval);
+            document.getElementById('textInput').disabled = true;
+            if (playerWon) playSound('win');
+            showResults(playerWon);
+        }
+
+        function showResults(playerWon) {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const charsTyped = currentIndex;
+            const wpm = Math.round((charsTyped / 5) / (elapsed / 60)) || 0;
+            const accuracy = Math.max(0, Math.round(((charsTyped - totalErrors) / charsTyped) * 100)) || 100;
+
+            document.getElementById('resultTitle').textContent = playerWon ? '🎉 You Win! 🎉' : '😞 You Lost! 😞';
+            document.getElementById('finalWpm').textContent = `${wpm} WPM`;
+            document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('finalTime').textContent = `${elapsed}s`;
+
+            saveToLeaderboard(currentLevel, wpm, accuracy, elapsed);
+            loadLeaderboard();
+
+            document.getElementById('resultModal').style.display = 'flex';
+        }
+
+        function returnToMenu() {
+            document.getElementById('resultModal').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('menu').style.display = 'block';
+        }
+
+        window.onload = () => {
+            loadLeaderboard();
+        };
+    </script>
+</body>
+</html>

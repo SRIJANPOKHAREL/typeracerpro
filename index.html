@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sleepy Dev Detector 😴</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .app {
+      background: #020617;
+      padding: 30px;
+      border-radius: 20px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: 1.6rem;
+    }
+
+    .timer, .errors {
+      font-size: 1.1rem;
+      margin: 10px 0;
+    }
+
+    button {
+      background: #38bdf8;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    .sleepy {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      padding: 15px;
+      border-radius: 15px;
+      background: #1e293b;
+      display: none;
+    }
+
+    .emoji {
+      font-size: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>😴 Sleepy Dev Detector</h1>
+    <p>Code smart. Rest when tired.</p>
+
+    <div class="timer">
+      ⏱ Session Time: <span id="time">0</span> minutes
+    </div>
+
+    <div class="errors">
+      🐞 Errors Made: <span id="errors">0</span>
+    </div>
+
+    <button onclick="addError()">I made another error 😩</button>
+    <button onclick="resetSession()">Reset Session 🔄</button>
+
+    <div class="sleepy" id="sleepyBox">
+      <div class="emoji">😴</div>
+      <p id="sleepyMessage">You're tired. Go rest, legend.</p>
+    </div>
+  </div>
+
+  <script>
+    let startTime = Date.now();
+    let errorCount = 0;
+
+    function updateTime() {
+      const minutes = Math.floor((Date.now() - startTime) / 60000);
+      document.getElementById("time").innerText = minutes;
+      checkSleepy(minutes);
+    }
+
+    function addError() {
+      errorCount++;
+      document.getElementById("errors").innerText = errorCount;
+      const minutes = Math.floor((Date.now() - startTime) / 60000);
+      checkSleepy(minutes);
+    }
+
+    function resetSession() {
+      startTime = Date.now();
+      errorCount = 0;
+      document.getElementById("errors").innerText = 0;
+      document.getElementById("time").innerText = 0;
+      document.getElementById("sleepyBox").style.display = "none";
+    }
+
+    function checkSleepy(minutes) {
+      const hour = new Date().getHours();
+      const sleepyBox = document.getElementById("sleepyBox");
+
+      if (minutes >= 90 || errorCount >= 5 || hour >= 23) {
+        sleepyBox.style.display = "block";
+      }
+    }
+
+    // Update timer every 10 seconds
+    setInterval(updateTime, 10000);
+  </script>
+</body>
+</html>

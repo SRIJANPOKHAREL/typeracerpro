@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My AI Chatbot</title>
+  <style>
+    body { font-family: Arial; background: #111; color: #eee; text-align: center; }
+    #chat { width: 80%; margin: auto; max-width: 500px; }
+    input { width: 70%; padding: 10px; }
+    button { padding: 10px; }
+    .msg { margin: 5px; }
+  </style>
+</head>
+<body>
+  <h1>🤖 My AI Chatbot</h1>
+  <div id="chat"></div>
+  <input id="input" placeholder="Type something..." />
+  <button onclick="send()">Send</button>
+
+  <script>
+    function send() {
+      const input = document.getElementById("input");
+      const chat = document.getElementById("chat");
+      const userText = input.value;
+
+      chat.innerHTML += `<div class="msg">🧑 You: ${userText}</div>`;
+
+      let reply = "I don't understand yet 😅";
+
+      if (userText.toLowerCase().includes("hello")) reply = "Hey there!";
+      if (userText.toLowerCase().includes("how are you")) reply = "I'm just code, but vibing 😎";
+      if (userText.toLowerCase().includes("your name")) reply = "I'm your custom AI bot!";
+
+      chat.innerHTML += `<div class="msg">🤖 Bot: ${reply}</div>`;
+      input.value = "";
+    }
+  </script>
+</body>
+</html>
